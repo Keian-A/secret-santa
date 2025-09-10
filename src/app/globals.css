@@ -5,6 +5,21 @@
   --foreground: #171717;
 }
 
+/* Explicit themes override defaults */
+:root[data-theme="light"] {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+:root[data-theme="dark"] {
+  --background: #0a0a0a;
+  --foreground: #ededed;
+}
+:root[data-theme="gray"] {
+  /* neutral gray palette */
+  --background: #1f2937; /* gray-800 */
+  --foreground: #e5e7eb; /* gray-200 */
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -12,8 +27,9 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* Fallback: if no explicit theme is set, respect user system preference */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     --background: #0a0a0a;
     --foreground: #ededed;
   }
