@@ -1,12 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+
+const SESSION_KEY = "ss_session";
 
 export default function Header() {
   const [open, setOpen] = useState(false);
   const [groupsOpen, setGroupsOpen] = useState(false);
+  const [authed, setAuthed] = useState(false);
   const btnRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const pathname = usePathname();
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -32,6 +37,34 @@ export default function Header() {
     };
   }, [open]);
 
+  useEffect(() => {
+    function sync() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        setAuthed(Boolean(raw));
+      } catch {
+        setAuthed(false);
+      }
+    }
+    sync();
+    window.addEventListener("storage", sync);
+    window.addEventListener("ss-authchange", sync as EventListener);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("ss-authchange", sync as EventListener);
+    };
+  }, []);
+
+  // Also resync when route changes (SPA navigations)
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      setAuthed(Boolean(raw));
+    } catch {
+      setAuthed(false);
+    }
+  }, [pathname]);
+
   return (
     <header className="sticky top-0 z-50 border-b border-black/10 dark:border-white/10 bg-background/80 backdrop-blur">
       <div className="relative mx-auto max-w-6xl h-14 px-3 sm:px-4 flex items-center">
@@ -56,6 +89,39 @@ export default function Header() {
           Secret Santa
         </div>
 
+        <div className="ml-auto flex items-center gap-2">
+          {!authed ? (
+            <>
+              <a
+                href="/login"
+                className="h-9 px-3 inline-flex items-center justify-center rounded-md border border-black/10 dark:border-white/15 text-sm hover:bg-foreground/5"
+              >
+                Log in
+              </a>
+              <a
+                href="/signup"
+                className="h-9 px-3 inline-flex items-center justify-center rounded-md bg-foreground text-background text-sm font-medium hover:opacity-90"
+              >
+                Create account
+              </a>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="h-9 px-3 inline-flex items-center justify-center rounded-md border border-black/10 dark:border-white/15 text-sm hover:bg-foreground/5"
+              onClick={() => {
+                localStorage.removeItem(SESSION_KEY);
+                setGroupsOpen(false);
+                setOpen(false);
+                setAuthed(false);
+                try { window.dispatchEvent(new Event("ss-authchange")); } catch {}
+              }}
+            >
+              Log out
+            </button>
+          )}
+        </div>
+
         {open && (
           <>
             {/* backdrop to allow outside click closing on small screens */}
@@ -76,50 +142,68 @@ export default function Header() {
                 >
                   Home
                 </a>
-                <button
-                  type="button"
-                  role="menuitem"
-                  aria-haspopup="true"
-                  aria-expanded={groupsOpen}
-                  onClick={() => setGroupsOpen((v) => !v)}
-                  className="w-full text-left block px-3 py-2 text-sm hover:bg-foreground/5"
-                >
-                  Groups
-                </button>
-                {groupsOpen && (
-                  <div className="pb-1">
-                    <a
+                {authed && (
+                  <>
+                    <button
+                      type="button"
                       role="menuitem"
-                      href="/groups"
-                      className="block px-6 py-2 text-sm hover:bg-foreground/5"
-                      onClick={() => {
-                        setGroupsOpen(false);
-                        setOpen(false);
-                      }}
+                      aria-haspopup="true"
+                      aria-expanded={groupsOpen}
+                      onClick={() => setGroupsOpen((v) => !v)}
+                      className="w-full text-left block px-3 py-2 text-sm hover:bg-foreground/5"
                     >
-                      Create a Group
-                    </a>
-                    <a
-                      role="menuitem"
-                      href="/join"
-                      className="block px-6 py-2 text-sm hover:bg-foreground/5"
-                      onClick={() => {
-                        setGroupsOpen(false);
-                        setOpen(false);
-                      }}
-                    >
-                      Join a Group
-                    </a>
-                  </div>
+                      Groups
+                    </button>
+                    {groupsOpen && (
+                      <div className="pb-1">
+                        <a
+                          role="menuitem"
+                          href="/groups/mine"
+                          className="block px-6 py-2 text-sm hover:bg-foreground/5"
+                          onClick={() => {
+                            setGroupsOpen(false);
+                            setOpen(false);
+                          }}
+                        >
+                          My Groups
+                        </a>
+                        <a
+                          role="menuitem"
+                          href="/groups"
+                          className="block px-6 py-2 text-sm hover:bg-foreground/5"
+                          onClick={() => {
+                            setGroupsOpen(false);
+                            setOpen(false);
+                          }}
+                        >
+                          Create a Group
+                        </a>
+                        <a
+                          role="menuitem"
+                          href="/join"
+                          className="block px-6 py-2 text-sm hover:bg-foreground/5"
+                          onClick={() => {
+                            setGroupsOpen(false);
+                            setOpen(false);
+                          }}
+                        >
+                          Join a Group
+                        </a>
+                      </div>
+                    )}
+                  </>
                 )}
-                <a
-                  role="menuitem"
-                  href="/settings"
-                  className="block px-3 py-2 text-sm hover:bg-foreground/5"
-                  onClick={() => setOpen(false)}
-                >
-                  Settings
-                </a>
+                {/* Wishlist moved into each group; no standalone link */}
+                {authed && (
+                  <a
+                    role="menuitem"
+                    href="/settings"
+                    className="block px-3 py-2 text-sm hover:bg-foreground/5"
+                    onClick={() => setOpen(false)}
+                  >
+                    Settings
+                  </a>
+                )}
               </nav>
             </div>
           </>

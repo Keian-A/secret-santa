@@ -6,36 +6,12 @@ type Group = {
   id: string;
   name: string;
   budget?: number;
-  revealDate?: string; // ISO date
+  revealDate?: string;
   inviteCode: string;
-  createdAt: string; // ISO datetime
+  assignments?: Record<string, string>;
 };
 
-const STORAGE_KEY = "ss_groups";
-
-function loadGroups(): Group[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as Group[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveGroups(groups: Group[]) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(groups));
-}
-
-function randomId(len = 10) {
-  const alphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
-  return Array.from({ length: len }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join("");
-}
-
-function inviteCode(len = 8) {
-  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no confusing chars
-  return Array.from({ length: len }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join("");
-}
+const SESSION_KEY = "ss_session";
 
 export default function GroupsPage() {
   const [name, setName] = useState("");
@@ -44,10 +20,27 @@ export default function GroupsPage() {
   const [error, setError] = useState<string | null>(null);
   const [groups, setGroups] = useState<Group[]>([]);
   const [created, setCreated] = useState<Group | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
 
   useEffect(() => {
-    setGroups(loadGroups());
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      const s = raw ? (JSON.parse(raw) as { id?: string }) : null;
+      setUserId(s?.id ?? null);
+    } catch {}
   }, []);
+
+  useEffect(() => {
+    async function load() {
+      if (!userId) return;
+      try {
+        const res = await fetch(`/api/groups?userId=${encodeURIComponent(userId)}`);
+        const data = await res.json();
+        if (res.ok) setGroups(data.groups || []);
+      } catch {}
+    }
+    load();
+  }, [userId]);
 
   const shareUrl = useMemo(() => {
     if (!created) return "";
@@ -55,7 +48,7 @@ export default function GroupsPage() {
     return `${window.location.origin}/join/${created.inviteCode}`;
   }, [created]);
 
-  function onCreate(e: React.FormEvent) {
+  async function onCreate(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     const trimmed = name.trim();
@@ -68,21 +61,30 @@ export default function GroupsPage() {
       setError("Budget must be a positive number.");
       return;
     }
-    const g: Group = {
-      id: randomId(12),
-      name: trimmed,
-      budget: b,
-      revealDate: revealDate || undefined,
-      inviteCode: inviteCode(8),
-      createdAt: new Date().toISOString(),
-    };
-    const next = [g, ...groups];
-    setGroups(next);
-    saveGroups(next);
-    setCreated(g);
-    setName("");
-    setBudget("");
-    setRevealDate("");
+    if (!userId) {
+      setError("Please log in to create a group.");
+      return;
+    }
+    try {
+      const res = await fetch("/api/groups", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ownerId: userId, name: trimmed, budget: b, revealDate: revealDate || undefined }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Failed to create group");
+      } else {
+        const g: Group = data;
+        setCreated(g);
+        setGroups((prev) => [g, ...prev]);
+        setName("");
+        setBudget("");
+        setRevealDate("");
+      }
+    } catch {
+      setError("Network error. Please try again.");
+    }
   }
 
   async function copy(text: string) {
@@ -186,7 +188,11 @@ export default function GroupsPage() {
               <li key={g.id} className="rounded-md border border-black/10 dark:border-white/10 p-4 flex items-center justify-between">
                 <div>
                   <div className="text-sm font-medium">{g.name}</div>
-                  <div className="text-xs text-foreground/70">Invite: {g.inviteCode}</div>
+                  {g.assignments ? (
+                    <div className="text-xs text-foreground/70">Activated</div>
+                  ) : (
+                    <div className="text-xs text-foreground/70">Invite: {g.inviteCode}</div>
+                  )}
                 </div>
                 <div className="flex items-center gap-2">
                   <button onClick={() => copy(g.inviteCode)} className="text-xs px-2 h-7 rounded border border-black/10 dark:border-white/15 hover:bg-foreground/5">Copy code</button>
