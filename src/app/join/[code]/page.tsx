@@ -52,7 +52,7 @@ export default function JoinByCodePage() {
           setStatus("Joined! Redirecting…");
           setTimeout(() => router.push("/groups/mine"), 900);
         }
-      } catch (e: any) {
+      } catch {
         setError("An unexpected error occurred.");
         setStatus("");
       }

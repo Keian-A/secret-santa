@@ -19,12 +19,10 @@ export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
-  const [success, setSuccess] = useState<string | null>(null);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setErrors({});
-    setSuccess(null);
     // client-side check: passwords match
     if (password !== confirm) {
       setErrors({ confirm: "Passwords do not match" });

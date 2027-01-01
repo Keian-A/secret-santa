@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const SESSION_KEY = "ss_session";
@@ -134,14 +135,14 @@ export default function Header() {
               className="absolute left-2 top-full z-50 mt-2 w-56 rounded-md border border-black/10 dark:border-white/10 bg-background shadow-lg"
             >
               <nav className="py-1">
-                <a
+                <Link
                   role="menuitem"
                   href="/"
                   className="block px-3 py-2 text-sm hover:bg-foreground/5"
                   onClick={() => setOpen(false)}
                 >
                   Home
-                </a>
+                </Link>
                 {authed && (
                   <>
                     <button
@@ -156,7 +157,7 @@ export default function Header() {
                     </button>
                     {groupsOpen && (
                       <div className="pb-1">
-                        <a
+                        <Link
                           role="menuitem"
                           href="/groups/mine"
                           className="block px-6 py-2 text-sm hover:bg-foreground/5"
@@ -166,8 +167,8 @@ export default function Header() {
                           }}
                         >
                           My Groups
-                        </a>
-                        <a
+                        </Link>
+                        <Link
                           role="menuitem"
                           href="/groups"
                           className="block px-6 py-2 text-sm hover:bg-foreground/5"
@@ -177,8 +178,8 @@ export default function Header() {
                           }}
                         >
                           Create a Group
-                        </a>
-                        <a
+                        </Link>
+                        <Link
                           role="menuitem"
                           href="/join"
                           className="block px-6 py-2 text-sm hover:bg-foreground/5"
@@ -188,21 +189,21 @@ export default function Header() {
                           }}
                         >
                           Join a Group
-                        </a>
+                        </Link>
                       </div>
                     )}
                   </>
                 )}
                 {/* Wishlist moved into each group; no standalone link */}
                 {authed && (
-                  <a
+                  <Link
                     role="menuitem"
                     href="/settings"
                     className="block px-3 py-2 text-sm hover:bg-foreground/5"
                     onClick={() => setOpen(false)}
                   >
                     Settings
-                  </a>
+                  </Link>
                 )}
               </nav>
             </div>

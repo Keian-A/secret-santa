@@ -3,7 +3,7 @@ import { inviteCode, newId, readGroups, writeGroups, Group } from "@/lib/groups/
 import { readUsers, writeUsers } from "@/lib/auth/storage";
 
 export async function POST(req: NextRequest) {
-  let body: any;
+  let body: { ownerId?: string; name?: string; budget?: number | string | null; revealDate?: string };
   try {
     body = await req.json();
   } catch {
@@ -51,7 +51,20 @@ export async function GET(req: NextRequest) {
   const userId = (searchParams.get("userId") || "").trim();
   if (!userId) return NextResponse.json({ error: "userId is required" }, { status: 400 });
   const groups = await readGroups();
-  const mine = groups.filter((g) => g.members.some((m) => m.userId === userId));
+  // Leave out the assignments so one member can't read everyone's match
+  const mine = groups
+    .filter((g) => g.members.some((m) => m.userId === userId))
+    .map((g) => ({
+      id: g.id,
+      name: g.name,
+      budget: g.budget,
+      revealDate: g.revealDate,
+      inviteCode: g.inviteCode,
+      ownerId: g.ownerId,
+      members: g.members,
+      createdAt: g.createdAt,
+      activated: Boolean(g.assignments && Object.keys(g.assignments).length > 0),
+    }));
   return NextResponse.json({ groups: mine });
 }
 

@@ -27,8 +27,8 @@ export async function readWishlist(): Promise<WishlistItem[]> {
     if (!raw.trim()) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? (parsed as WishlistItem[]) : [];
-  } catch (e: any) {
-    if (e?.code === "ENOENT") return [];
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return [];
     throw e;
   }
 }

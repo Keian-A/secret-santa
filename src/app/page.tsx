@@ -6,7 +6,7 @@ export default function Home() {
       <section className="text-center">
         <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">Welcome to Secret Santa</h1>
         <p className="mt-3 text-sm sm:text-base text-foreground/80">
-          Plan effortless gift exchanges. Create groups, share wishlists with links, and get smart gift ideas.
+          Plan effortless gift exchanges. Create groups, share wishlists with links, and draw names.
         </p>
       </section>
 
@@ -43,26 +43,6 @@ export default function Home() {
               <Image
                 src="/santa-list.png"
                 alt="Santa checklist illustration"
-                width={220}
-                height={220}
-                className="w-[160px] h-auto sm:w-[220px]"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-black/10 dark:border-white/10 bg-background p-6 sm:p-8 shadow-sm">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
-            <div className="sm:max-w-[60%]">
-              <h2 className="text-lg sm:text-xl font-semibold">Smart Suggestions</h2>
-              <p className="mt-2 text-sm sm:text-base text-foreground/80">
-                Get auto‑generated gift ideas inspired by your linked items and preferences—handy for Santas needing a nudge.
-              </p>
-            </div>
-            <div className="flex-none self-center">
-              <Image
-                src="/santa-computer.png"
-                alt="Santa using a computer illustration"
                 width={220}
                 height={220}
                 className="w-[160px] h-auto sm:w-[220px]"

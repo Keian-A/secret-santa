@@ -69,7 +69,7 @@ export default function SettingsPage() {
           setProfileError(data.error || "Failed to load profile");
         } else {
           setProfileName(data.name || "");
-          setProfileEmail(data.email || profileEmail);
+          setProfileEmail((current) => data.email || current);
         }
       } catch {
         setProfileError("Network error loading profile");

@@ -3,7 +3,7 @@ import { readGroups, writeGroups } from "@/lib/groups/storage";
 
 export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
-  let body: any;
+  let body: { userId?: string };
   try {
     body = await req.json();
   } catch {
@@ -36,7 +36,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     assignments[from] = to;
   }
 
-  groups[gIdx] = { ...group, assignments } as any;
+  groups[gIdx] = { ...group, assignments };
   await writeGroups(groups);
 
   return NextResponse.json({ ok: true, activated: true });

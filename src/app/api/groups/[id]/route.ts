@@ -51,7 +51,7 @@ export async function DELETE(req: NextRequest, ctx: { params: Promise<{ id: stri
 
 export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
-  let body: any;
+  let body: { userId?: string; budget?: number | string | null; revealDate?: string | null };
   try {
     body = await req.json();
   } catch {

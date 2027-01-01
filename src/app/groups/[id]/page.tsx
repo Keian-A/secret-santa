@@ -69,8 +69,8 @@ export default function GroupDetailsPage() {
         if (!mRes.ok) throw new Error(mData.error || "Failed to load members");
         setGroup(gData as Group);
         setMembers(Array.isArray(mData.members) ? (mData.members as Member[]) : []);
-      } catch (e: any) {
-        setError(e?.message || "An unexpected error occurred");
+      } catch (e) {
+        setError(e instanceof Error && e.message ? e.message : "An unexpected error occurred");
       } finally {
         setLoading(false);
       }
@@ -78,11 +78,12 @@ export default function GroupDetailsPage() {
     load();
   }, [id]);
 
+  const groupId = group?.id;
   useEffect(() => {
     async function loadWishlist() {
-      if (!group || !userId) return;
+      if (!groupId || !userId) return;
       try {
-        const res = await fetch(`/api/wishlist?userId=${encodeURIComponent(userId)}&groupId=${encodeURIComponent(group.id)}`);
+        const res = await fetch(`/api/wishlist?userId=${encodeURIComponent(userId)}&groupId=${encodeURIComponent(groupId)}`);
         const data = await res.json();
         if (res.ok && Array.isArray(data.items)) setWlItems(data.items);
         else setWlItems([]);
@@ -91,7 +92,7 @@ export default function GroupDetailsPage() {
       }
     }
     loadWishlist();
-  }, [group?.id, userId]);
+  }, [groupId, userId]);
 
   const shareUrl = useMemo(() => {
     if (!group || typeof window === "undefined") return "";
@@ -231,9 +232,11 @@ export default function GroupDetailsPage() {
     setSaving(true);
     setActionErr(null);
     try {
-      const payload: any = { userId };
-      payload.budget = editBudget.trim() === "" ? null : Number(editBudget);
-      payload.revealDate = editReveal.trim() === "" ? null : editReveal.trim();
+      const payload = {
+        userId,
+        budget: editBudget.trim() === "" ? null : Number(editBudget),
+        revealDate: editReveal.trim() === "" ? null : editReveal.trim(),
+      };
       const res = await fetch(`/api/groups/${encodeURIComponent(group.id)}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },

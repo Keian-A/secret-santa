@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { findUserById, readUsers, writeUsers } from "@/lib/auth/storage";
+import { findUserById, readUsers, withoutPassword, writeUsers } from "@/lib/auth/storage";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -7,12 +7,11 @@ export async function GET(req: NextRequest) {
   if (!userId) return NextResponse.json({ error: "userId is required" }, { status: 400 });
   const user = await findUserById(userId);
   if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
-  const { passwordHash, ...safe } = user as any;
-  return NextResponse.json(safe);
+  return NextResponse.json(withoutPassword(user));
 }
 
 export async function PATCH(req: NextRequest) {
-  let body: any;
+  let body: { userId?: string; name?: string };
   try {
     body = await req.json();
   } catch {
@@ -28,7 +27,6 @@ export async function PATCH(req: NextRequest) {
   if (idx === -1) return NextResponse.json({ error: "User not found" }, { status: 404 });
   users[idx] = { ...users[idx], name };
   await writeUsers(users);
-  const { passwordHash, ...safe } = users[idx] as any;
-  return NextResponse.json(safe);
+  return NextResponse.json(withoutPassword(users[idx]));
 }
 

@@ -31,8 +31,8 @@ export async function readGroups(): Promise<Group[]> {
     if (!raw.trim()) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? (parsed as Group[]) : [];
-  } catch (e: any) {
-    if (e?.code === "ENOENT") return [];
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return [];
     throw e;
   }
 }
