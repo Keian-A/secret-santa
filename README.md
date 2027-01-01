@@ -2,7 +2,7 @@
 
 A full-stack web app for running a gift exchange: create a group, share an invite link, build wishlists, and draw names.
 
-I built it for my family, and 12 of us used it to run our Secret Santa for a year.
+I built it for my family, and 12 of us used it to run our Secret Santa one year.
 
 ![Home page](docs/screenshots/home.png)
 
