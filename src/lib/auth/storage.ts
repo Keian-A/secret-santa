@@ -32,7 +32,7 @@ export async function readUsers(): Promise<User[]> {
     if (!raw.trim()) {
       return [];
     }
-    let parsed: any;
+    let parsed: unknown;
     try {
       parsed = JSON.parse(raw);
     } catch {
@@ -60,10 +60,17 @@ export async function readUsers(): Promise<User[]> {
       await fs.writeFile(USERS_FILE, json, "utf8");
     }
     return users;
-  } catch (e: any) {
-    if (e?.code === "ENOENT") return [];
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return [];
     throw e;
   }
+}
+
+// Copy of a user that is safe to send to the client
+export function withoutPassword(user: User): Omit<User, "passwordHash"> {
+  const safe: Partial<User> = { ...user };
+  delete safe.passwordHash;
+  return safe as Omit<User, "passwordHash">;
 }
 
 export async function findUserById(id: string): Promise<User | undefined> {

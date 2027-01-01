@@ -110,7 +110,7 @@ export default function WishlistPage() {
       url: url.trim() || undefined,
       notes: notes.trim() || undefined,
       createdAt: new Date().toISOString(),
-    } as any;
+    };
     const next = [newItem, ...items];
     save(next);
     setTitle("");

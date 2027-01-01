@@ -3,7 +3,7 @@ import { readGroups, writeGroups } from "@/lib/groups/storage";
 import { readUsers, writeUsers } from "@/lib/auth/storage";
 
 export async function POST(req: NextRequest) {
-  let body: any;
+  let body: { userId?: string; code?: string };
   try {
     body = await req.json();
   } catch {

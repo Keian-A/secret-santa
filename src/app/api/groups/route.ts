@@ -3,7 +3,7 @@ import { inviteCode, newId, readGroups, writeGroups, Group } from "@/lib/groups/
 import { readUsers, writeUsers } from "@/lib/auth/storage";
 
 export async function POST(req: NextRequest) {
-  let body: any;
+  let body: { ownerId?: string; name?: string; budget?: number | string | null; revealDate?: string };
   try {
     body = await req.json();
   } catch {
