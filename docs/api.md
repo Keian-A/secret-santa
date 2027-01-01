@@ -39,7 +39,8 @@ POST `/api/groups`
 
 GET `/api/groups?userId=...`
 
-- 200 → `{ groups: Group[] }` where each `Group` includes membership info for the requester.
+- 200 → `{ groups: { id, name, budget?, revealDate?, inviteCode, ownerId, members: { userId, role }[], createdAt, activated }[] }`
+- Matches are never included. Use the assignment endpoint for your own.
 - 400 → `{ error }`
 
 POST `/api/groups/join`

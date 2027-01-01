@@ -8,7 +8,7 @@ type Group = {
   budget?: number;
   revealDate?: string;
   inviteCode: string;
-  assignments?: Record<string, string>;
+  activated?: boolean;
 };
 
 const SESSION_KEY = "ss_session";
@@ -188,7 +188,7 @@ export default function GroupsPage() {
               <li key={g.id} className="rounded-md border border-black/10 dark:border-white/10 p-4 flex items-center justify-between">
                 <div>
                   <div className="text-sm font-medium">{g.name}</div>
-                  {g.assignments ? (
+                  {g.activated ? (
                     <div className="text-xs text-foreground/70">Activated</div>
                   ) : (
                     <div className="text-xs text-foreground/70">Invite: {g.inviteCode}</div>
